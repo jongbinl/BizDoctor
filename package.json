@@ -1,0 +1,9 @@
+{
+  "name": "bizdoctorai-workspace",
+  "private": true,
+  "scripts": {
+    "dev:start": "./scripts/start-dev.sh",
+    "dev:stop": "./scripts/stop-dev.sh",
+    "dev:status": "./scripts/status-dev.sh"
+  }
+}

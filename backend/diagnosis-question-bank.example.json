@@ -1,0 +1,216 @@
+{
+  "meta": {
+    "version": "0.1.0",
+    "description": "MVP diagnosis question bank example for BizDoctor AI"
+  },
+  "core_questions": [
+    {
+      "question_key": "business_summary",
+      "category": "business_basics",
+      "label": "Business Summary",
+      "question": "What does your business sell, and how would you explain it in one or two sentences?",
+      "answer_type": "textarea",
+      "required": true,
+      "goal": "Capture business model basics",
+      "mapping_target": "business_model",
+      "stage_scope": ["idea", "early_operation", "growth_stage"],
+      "industry_scope": ["all"]
+    },
+    {
+      "question_key": "target_customer",
+      "category": "market",
+      "label": "Target Customer",
+      "question": "Who is your primary customer today or who do you believe your primary customer will be?",
+      "answer_type": "textarea",
+      "required": true,
+      "goal": "Measure customer clarity",
+      "mapping_target": "target_customer.primary_segment",
+      "stage_scope": ["idea", "early_operation", "growth_stage"],
+      "industry_scope": ["all"]
+    },
+    {
+      "question_key": "business_model",
+      "category": "revenue",
+      "label": "Business Model",
+      "question": "How does this business make money today, or how do you expect it to make money?",
+      "answer_type": "textarea",
+      "required": true,
+      "goal": "Understand monetization model",
+      "mapping_target": "business_model",
+      "stage_scope": ["idea", "early_operation", "growth_stage"],
+      "industry_scope": ["all"]
+    },
+    {
+      "question_key": "business_stage_check",
+      "category": "business_basics",
+      "label": "Stage Confirmation",
+      "question": "Which best describes your current stage?",
+      "answer_type": "single_select",
+      "required": true,
+      "goal": "Drive stage-specific branch logic",
+      "mapping_target": "business_stage",
+      "stage_scope": ["idea", "early_operation", "growth_stage"],
+      "industry_scope": ["all"],
+      "options": ["idea", "early_operation", "growth_stage"]
+    },
+    {
+      "question_key": "primary_goal_detail",
+      "category": "growth",
+      "label": "Primary Goal",
+      "question": "What is the most important result you want to achieve in the next 3 months?",
+      "answer_type": "textarea",
+      "required": true,
+      "goal": "Capture immediate business objective",
+      "mapping_target": "growth.primary_goal",
+      "stage_scope": ["idea", "early_operation", "growth_stage"],
+      "industry_scope": ["all"]
+    },
+    {
+      "question_key": "current_bottleneck",
+      "category": "growth",
+      "label": "Current Bottleneck",
+      "question": "What is the single biggest thing slowing the business down right now?",
+      "answer_type": "textarea",
+      "required": true,
+      "goal": "Surface the main bottleneck",
+      "mapping_target": "growth.main_bottleneck",
+      "stage_scope": ["idea", "early_operation", "growth_stage"],
+      "industry_scope": ["all"]
+    },
+    {
+      "question_key": "acquisition_channels",
+      "category": "marketing",
+      "label": "Acquisition Channels",
+      "question": "Where do most of your customers or leads come from right now?",
+      "answer_type": "multi_select",
+      "required": true,
+      "goal": "Identify core demand channels",
+      "mapping_target": "marketing.channels",
+      "stage_scope": ["idea", "early_operation", "growth_stage"],
+      "industry_scope": ["all"],
+      "options": ["instagram", "google", "paid_ads", "referral", "offline", "marketplace", "email", "other"]
+    },
+    {
+      "question_key": "delivery_process",
+      "category": "operations",
+      "label": "Delivery Process",
+      "question": "How do you currently deliver your product or service after someone buys?",
+      "answer_type": "textarea",
+      "required": true,
+      "goal": "Understand operational flow",
+      "mapping_target": "operations.delivery_model",
+      "stage_scope": ["idea", "early_operation", "growth_stage"],
+      "industry_scope": ["all"]
+    }
+  ],
+  "stage_questions": {
+    "idea": [
+      "customer_problem_definition",
+      "validation_evidence",
+      "current_solution_alternatives",
+      "mvp_readiness",
+      "monetization_plan"
+    ],
+    "early_operation": [
+      "monthly_sales_state",
+      "lead_volume",
+      "conversion_process",
+      "pricing_confidence",
+      "margin_health"
+    ],
+    "growth_stage": [
+      "retention_strength",
+      "team_dependency",
+      "operational_bottleneck",
+      "systems_stack",
+      "scaling_constraint"
+    ]
+  },
+  "industry_questions": {
+    "ecommerce": [
+      "average_order_value",
+      "repeat_purchase_rate",
+      "primary_traffic_source",
+      "return_or_inventory_issue"
+    ],
+    "coaching_consulting": [
+      "lead_source",
+      "consultation_conversion",
+      "offer_packaging",
+      "authority_signal"
+    ],
+    "food_beverage": [
+      "dine_in_delivery_mix",
+      "peak_hour_capacity",
+      "repeat_visit_rate",
+      "labor_or_cost_pressure"
+    ],
+    "content_creator": [
+      "audience_platform",
+      "monetization_mix",
+      "audience_to_buyer_conversion",
+      "platform_dependency_risk"
+    ],
+    "freelancer_service": [
+      "inquiry_source",
+      "proposal_conversion",
+      "service_packaging",
+      "capacity_limit"
+    ],
+    "education": [
+      "learner_segment",
+      "course_delivery_model",
+      "enrollment_source",
+      "completion_or_retention_issue"
+    ],
+    "saas": [
+      "mrr_range",
+      "activation_rate",
+      "churn_signal",
+      "onboarding_friction"
+    ],
+    "general_service": [
+      "client_source",
+      "offer_differentiation",
+      "closing_rate",
+      "service_delivery_friction"
+    ]
+  },
+  "follow_up_rules": [
+    {
+      "source_question_key": "acquisition_channels",
+      "operator": "includes",
+      "value": "instagram",
+      "next_question_key": "instagram_conversion_process",
+      "reason": "Instagram is a primary channel"
+    },
+    {
+      "source_question_key": "acquisition_channels",
+      "operator": "includes",
+      "value": "paid_ads",
+      "next_question_key": "paid_ads_profitability",
+      "reason": "Paid acquisition economics matter"
+    },
+    {
+      "source_question_key": "margin_health",
+      "operator": "equals",
+      "value": "low",
+      "next_question_key": "cost_structure_pressure",
+      "reason": "Low margin suggests pricing or cost issues"
+    },
+    {
+      "source_question_key": "team_size",
+      "operator": "equals",
+      "value": 1,
+      "next_question_key": "founder_workload_pressure",
+      "reason": "Solo founder businesses often have operational bottlenecks"
+    },
+    {
+      "source_question_key": "repeat_purchase_rate",
+      "operator": "equals",
+      "value": "low",
+      "next_question_key": "retention_reason",
+      "reason": "Weak retention needs diagnosis"
+    }
+  ]
+}

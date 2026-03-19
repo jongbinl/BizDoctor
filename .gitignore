@@ -1,0 +1,18 @@
+# Node
+node_modules/
+dist/
+.build/
+.next/
+.env
+.env.local
+.env.*.local
+coverage/
+npm-debug.log
+yarn-error.log
+.DS_Store
+.idea/
+.vscode/
+*.log
+prisma/migrations/
+.downloads/
+.local/

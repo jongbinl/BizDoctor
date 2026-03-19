@@ -1,0 +1,223 @@
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "postgresql"
+  url      = env("DATABASE_URL")
+}
+
+enum BusinessStage {
+  idea
+  early_operation
+  growth_stage
+}
+
+enum PrimaryGoal {
+  increase_revenue
+  acquire_customers
+  improve_operations
+  strengthen_brand
+  reduce_costs
+}
+
+enum DiagnosisSessionStatus {
+  in_progress
+  completed
+  abandoned
+}
+
+enum DiagnosisCategory {
+  business_basics
+  market
+  offer
+  revenue
+  marketing
+  operations
+  brand
+  growth
+}
+
+enum ActionPriority {
+  high
+  medium
+  low
+}
+
+enum ActionStatus {
+  pending
+  in_progress
+  completed
+}
+
+enum ActionSource {
+  ai_generated
+  user_created
+}
+
+enum WeeklyStatus {
+  on_track
+  at_risk
+  off_track
+}
+
+model User {
+  id               String            @id @default(uuid())
+  email            String            @unique
+  passwordHash     String            @map("password_hash")
+  fullName         String?           @map("full_name")
+  createdAt        DateTime          @default(now()) @map("created_at")
+  updatedAt        DateTime          @updatedAt @map("updated_at")
+  businessProfiles BusinessProfile[]
+  diagnosisSessions DiagnosisSession[]
+  actionItems      ActionItem[]
+  weeklyCheckins   WeeklyCheckin[]
+  dailyTrackingEntries DailyTrackingEntry[]
+
+  @@map("users")
+}
+
+model BusinessProfile {
+  id                  String             @id @default(uuid())
+  userId              String             @map("user_id")
+  businessName        String             @map("business_name")
+  industry            String
+  businessStage       BusinessStage      @map("business_stage")
+  monthlyRevenueRange String             @map("monthly_revenue_range")
+  teamSize            Int                @map("team_size")
+  primaryGoal         PrimaryGoal        @map("primary_goal")
+  createdAt           DateTime           @default(now()) @map("created_at")
+  updatedAt           DateTime           @updatedAt @map("updated_at")
+  user                User               @relation(fields: [userId], references: [id])
+  diagnosisSessions   DiagnosisSession[]
+  analysisReports     AnalysisReport[]
+  actionItems         ActionItem[]
+  weeklyCheckins      WeeklyCheckin[]
+  dailyTrackingEntries DailyTrackingEntry[]
+
+  @@map("business_profiles")
+}
+
+model DiagnosisSession {
+  id                String                  @id @default(uuid())
+  userId            String                  @map("user_id")
+  businessProfileId String                  @map("business_profile_id")
+  status            DiagnosisSessionStatus
+  currentStep       Int                     @default(1) @map("current_step")
+  startedAt         DateTime                @default(now()) @map("started_at")
+  completedAt       DateTime?               @map("completed_at")
+  createdAt         DateTime                @default(now()) @map("created_at")
+  updatedAt         DateTime                @updatedAt @map("updated_at")
+  user              User                    @relation(fields: [userId], references: [id])
+  businessProfile   BusinessProfile         @relation(fields: [businessProfileId], references: [id])
+  diagnosisAnswers  DiagnosisAnswer[]
+  diagnosisSnapshot DiagnosisSnapshot?
+  analysisReports   AnalysisReport[]
+
+  @@map("diagnosis_sessions")
+}
+
+model DiagnosisAnswer {
+  id                 String            @id @default(uuid())
+  diagnosisSessionId String            @map("diagnosis_session_id")
+  questionKey        String            @map("question_key")
+  questionText       String            @map("question_text")
+  answerText         String            @map("answer_text")
+  answerJson         Json?             @map("answer_json")
+  category           DiagnosisCategory
+  createdAt          DateTime          @default(now()) @map("created_at")
+  diagnosisSession   DiagnosisSession  @relation(fields: [diagnosisSessionId], references: [id])
+
+  @@map("diagnosis_answers")
+}
+
+model DiagnosisSnapshot {
+  id                 String           @id @default(uuid())
+  diagnosisSessionId String           @unique @map("diagnosis_session_id")
+  normalizedProfile  Json             @map("normalized_profile")
+  scoringInput       Json             @map("scoring_input")
+  createdAt          DateTime         @default(now()) @map("created_at")
+  updatedAt          DateTime         @updatedAt @map("updated_at")
+  diagnosisSession   DiagnosisSession @relation(fields: [diagnosisSessionId], references: [id])
+
+  @@map("diagnosis_snapshots")
+}
+
+model AnalysisReport {
+  id                 String           @id @default(uuid())
+  diagnosisSessionId String           @map("diagnosis_session_id")
+  businessProfileId  String           @map("business_profile_id")
+  snapshotSummary    String           @map("snapshot_summary")
+  strengths          Json
+  criticalIssues     Json             @map("critical_issues")
+  sevenDayPlan       Json             @map("seven_day_plan")
+  thirtyDayPlan      Json             @map("thirty_day_plan")
+  kpiRecommendations Json             @map("kpi_recommendations")
+  scorecard          Json
+  createdAt          DateTime         @default(now()) @map("created_at")
+  updatedAt          DateTime         @updatedAt @map("updated_at")
+  diagnosisSession   DiagnosisSession @relation(fields: [diagnosisSessionId], references: [id])
+  businessProfile    BusinessProfile  @relation(fields: [businessProfileId], references: [id])
+  actionItems        ActionItem[]
+
+  @@map("analysis_reports")
+}
+
+model ActionItem {
+  id               String         @id @default(uuid())
+  userId           String         @map("user_id")
+  businessProfileId String        @map("business_profile_id")
+  analysisReportId String         @map("analysis_report_id")
+  title            String
+  description      String?
+  priority         ActionPriority
+  timelineDays     Int            @map("timeline_days")
+  status           ActionStatus
+  source           ActionSource
+  createdAt        DateTime       @default(now()) @map("created_at")
+  updatedAt        DateTime       @updatedAt @map("updated_at")
+  user             User           @relation(fields: [userId], references: [id])
+  businessProfile  BusinessProfile @relation(fields: [businessProfileId], references: [id])
+  analysisReport   AnalysisReport @relation(fields: [analysisReportId], references: [id])
+
+  @@map("action_items")
+}
+
+model WeeklyCheckin {
+  id               String         @id @default(uuid())
+  userId           String         @map("user_id")
+  businessProfileId String        @map("business_profile_id")
+  weekStartDate    DateTime       @db.Date @map("week_start_date")
+  wins             String?
+  blockers         String?
+  metricsJson      Json?          @map("metrics_json")
+  overallStatus    WeeklyStatus   @map("overall_status")
+  createdAt        DateTime       @default(now()) @map("created_at")
+  updatedAt        DateTime       @updatedAt @map("updated_at")
+  user             User           @relation(fields: [userId], references: [id])
+  businessProfile  BusinessProfile @relation(fields: [businessProfileId], references: [id])
+
+  @@map("weekly_checkins")
+}
+
+model DailyTrackingEntry {
+  id                String          @id @default(uuid())
+  userId            String          @map("user_id")
+  businessProfileId String          @map("business_profile_id")
+  entryDate         DateTime        @db.Date @map("entry_date")
+  revenue           Decimal?        @db.Decimal(12, 2)
+  leadCount         Int?            @map("lead_count")
+  salesCount        Int?            @map("sales_count")
+  visitorCount      Int?            @map("visitor_count")
+  bookedCallsCount  Int?            @map("booked_calls_count")
+  adSpend           Decimal?        @db.Decimal(12, 2) @map("ad_spend")
+  blockerNote       String?         @map("blocker_note")
+  notes             String?
+  createdAt         DateTime        @default(now()) @map("created_at")
+  updatedAt         DateTime        @updatedAt @map("updated_at")
+  user              User            @relation(fields: [userId], references: [id])
+  businessProfile   BusinessProfile @relation(fields: [businessProfileId], references: [id])
+
+  @@unique([businessProfileId, entryDate])
+  @@map("daily_tracking_entries")
+}
