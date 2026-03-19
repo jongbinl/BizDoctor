@@ -1,5 +1,6 @@
 import { Module } from "@nestjs/common";
 import { ConfigModule } from "@nestjs/config";
+import { AppController } from "./app.controller";
 import { ActionsModule } from "./modules/actions/actions.module";
 import { AuthModule } from "./modules/auth/auth.module";
 import { BusinessesModule } from "./modules/businesses/businesses.module";
@@ -12,6 +13,7 @@ import { TrackingModule } from "./modules/tracking/tracking.module";
 import { UsersModule } from "./modules/users/users.module";
 
 @Module({
+  controllers: [AppController],
   imports: [
     ConfigModule.forRoot({
       isGlobal: true,

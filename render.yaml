@@ -1,0 +1,41 @@
+services:
+  - type: web
+    name: bizdoctor-backend
+    runtime: node
+    rootDir: backend
+    buildCommand: npm ci && npm run prisma:generate && npm run build
+    startCommand: npm run prisma:migrate:deploy && npm run start
+    healthCheckPath: /healthz
+    envVars:
+      - key: DATABASE_URL
+        fromDatabase:
+          name: bizdoctor-db
+          property: connectionString
+      - key: CLIENT_ORIGIN
+        value: https://bizdoctor-frontend.onrender.com
+      - key: AUTH_SECRET
+        generateValue: true
+      - key: OPENAI_BASE_URL
+        value: https://api.openai.com/v1
+      - key: OPENAI_STRUCTURING_MODEL
+        value: gpt-5-nano
+      - key: OPENAI_REPORT_MODEL
+        value: gpt-5-mini
+      - key: OPENAI_API_KEY
+        sync: false
+
+  - type: web
+    name: bizdoctor-frontend
+    runtime: node
+    rootDir: frontend
+    buildCommand: npm ci && npm run build
+    startCommand: npm run start
+    envVars:
+      - key: INTERNAL_API_HOSTPORT
+        fromService:
+          type: web
+          name: bizdoctor-backend
+          property: hostport
+
+databases:
+  - name: bizdoctor-db
