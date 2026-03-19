@@ -34,6 +34,23 @@ find_postgres_bin_dir() {
   return 1
 }
 
+find_postgres_listener_pid() {
+  lsof -tiTCP:5432 -sTCP:LISTEN 2>/dev/null | head -n 1
+}
+
+postgres_listener_matches_data_dir() {
+  local pid="$1"
+
+  if [[ -z "$pid" ]]; then
+    return 1
+  fi
+
+  local command
+  command="$(ps -o command= -p "$pid" 2>/dev/null || true)"
+
+  [[ "$command" == *"$POSTGRES_DATA_DIR"* ]]
+}
+
 is_pid_running() {
   local pid_file="$1"
 
@@ -57,9 +74,27 @@ is_pid_running() {
 }
 
 start_postgres() {
-  if lsof -nP -iTCP:5432 -sTCP:LISTEN >/dev/null 2>&1; then
-    echo "Postgres is already listening on port 5432."
-    return 0
+  local listener_pid
+  listener_pid="$(find_postgres_listener_pid)"
+
+  if [[ -n "$listener_pid" ]]; then
+    if postgres_listener_matches_data_dir "$listener_pid"; then
+      echo "Postgres is already listening on port 5432."
+      return 0
+    fi
+
+    echo "Found a stale Postgres listener on port 5432 (PID $listener_pid). Restarting it with $POSTGRES_DATA_DIR..."
+    kill "$listener_pid" 2>/dev/null || true
+
+    local wait_attempts=0
+    until ! lsof -nP -iTCP:5432 -sTCP:LISTEN >/dev/null 2>&1; do
+      wait_attempts=$((wait_attempts + 1))
+      if (( wait_attempts > 10 )); then
+        echo "Could not free port 5432 from the stale Postgres process."
+        exit 1
+      fi
+      sleep 1
+    done
   fi
 
   if [[ ! -d "$POSTGRES_DATA_DIR" ]]; then

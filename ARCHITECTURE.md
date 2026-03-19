@@ -135,4 +135,4 @@ The most efficient architecture is:
 - low-cost extraction model for structured answer normalization
 - mid-tier generation model for user-facing summaries and coaching language
 
-See [LLM_STRATEGY.md](/Users/ijongbin/Desktop/BizDoctorAI/LLM_STRATEGY.md) for the detailed model allocation and cost assumptions.
+See [LLM_STRATEGY.md](/Users/ijongbin/Desktop/BizDoctor/LLM_STRATEGY.md) for the detailed model allocation and cost assumptions.

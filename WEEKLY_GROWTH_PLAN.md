@@ -86,7 +86,7 @@ Users should answer:
 - weekly status
 - confidence for next week
 
-See [WEEKLY_CHECKIN_DESIGN.md](/Users/ijongbin/Desktop/BizDoctorAI/WEEKLY_CHECKIN_DESIGN.md) for the recommended input design, UX structure, and progress view layout.
+See [WEEKLY_CHECKIN_DESIGN.md](/Users/ijongbin/Desktop/BizDoctor/WEEKLY_CHECKIN_DESIGN.md) for the recommended input design, UX structure, and progress view layout.
 
 ## Weekly Progress Review Output
 
