@@ -33,11 +33,23 @@ npm run start:dev
 
 ## Environment
 
+This project keeps real local secrets in `backend/.env`.
+That file stays on your machine and must not be committed.
+The repo only tracks `backend/.env.example` as a template.
+
 Copy the example file when setting up locally:
 
 ```bash
 cp .env.example .env
 ```
+
+Recommended workflow:
+- Store real API keys only in `backend/.env`
+- Keep placeholder values and variable names in `backend/.env.example`
+- Rotate any key that was pasted into chat, screenshots, or logs
+- Set production secrets in the hosting provider dashboard instead of committing them
+
+`npm run dev:start` checks that `backend/.env` exists before starting the stack.
 
 Optional OpenAI integration variables:
 - `OPENAI_API_KEY`

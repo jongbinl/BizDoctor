@@ -11,10 +11,22 @@ POSTGRES_LOG_FILE="$ROOT_DIR/.local/postgres/postgres.log"
 POSTGRES_PID_FILE="$RUN_DIR/postgres.pid"
 BACKEND_PID_FILE="$RUN_DIR/backend.pid"
 FRONTEND_PID_FILE="$RUN_DIR/frontend.pid"
+BACKEND_ENV_FILE="$ROOT_DIR/backend/.env"
 
 mkdir -p "$RUN_DIR" "$LOG_DIR"
 
 export PATH="$LOCAL_NODE_BIN:$PATH"
+
+ensure_backend_env_file() {
+  if [[ -f "$BACKEND_ENV_FILE" ]]; then
+    return 0
+  fi
+
+  echo "Missing backend/.env"
+  echo "Create it from backend/.env.example before starting the dev stack:"
+  echo "  cp backend/.env.example backend/.env"
+  exit 1
+}
 
 find_postgres_bin_dir() {
   local candidates=(
@@ -178,6 +190,7 @@ start_frontend() {
   echo "Frontend started on http://localhost:3000"
 }
 
+ensure_backend_env_file
 start_postgres
 start_backend
 start_frontend
